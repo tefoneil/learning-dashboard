@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Dashboard - Quick Access</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #00f3ff, #0080ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        .access-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .access-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 243, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .access-card:hover {
+            transform: translateY(-10px);
+            border-color: #00f3ff;
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.3);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #00f3ff;
+        }
+
+        .card-description {
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-features {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .card-features li {
+            padding: 5px 0;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .card-features li:before {
+            content: "✓ ";
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00f3ff, #0080ff);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .workflow-tips {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        .workflow-tips h3 {
+            color: #00f3ff;
+            margin-bottom: 20px;
+        }
+
+        .tip-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 3px solid #00f3ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Learning Dashboard</h1>
+        <p class="subtitle">Your Complete Learning Command Center</p>
+
+        <div class="access-grid">
+            <div class="access-card" onclick="openFunctionalDashboard()">
+                <div class="card-icon">🎛️</div>
+                <div class="card-title">Interactive Dashboard</div>
+                <div class="card-description">Your main working interface with all the cool features</div>
+                <ul class="card-features">
+                    <li>Drag-and-drop kanban board</li>
+                    <li>Study timer with auto-tracking</li>
+                    <li>Add new resources</li>
+                    <li>Visual progress tracking</li>
+                    <li>Mobile responsive</li>
+                </ul>
+                <div class="btn">Open Dashboard</div>
+            </div>
+
+            <div class="access-card" onclick="openNotion()">
+                <div class="card-icon">🗂️</div>
+                <div class="card-title">Notion Backend</div>
+                <div class="card-description">Your data storage and detailed tracking system</div>
+                <ul class="card-features">
+                    <li>All learning resources</li>
+                    <li>Progress tracking pages</li>
+                    <li>AI-powered recommendations</li>
+                    <li>Detailed notes and metadata</li>
+                    <li>Cross-device sync</li>
+                </ul>
+                <div class="btn">Open Notion</div>
+            </div>
+
+            <div class="access-card" onclick="openTimeline()">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Timeline View</div>
+                <div class="card-description">Monthly timeline and overview visualization</div>
+                <ul class="card-features">
+                    <li>Timeline-based layout</li>
+                    <li>Progress statistics</li>
+                    <li>Monthly breakdown</li>
+                    <li>Alternative perspective</li>
+                    <li>Clean overview design</li>
+                </ul>
+                <div class="btn">Open Timeline</div>
+            </div>
+        </div>
+
+        <div class="workflow-tips">
+            <h3>💡 Recommended Workflow</h3>
+            <div class="tip-item">
+                <strong>Daily Use:</strong> Start with the Interactive Dashboard for visual progress and timer features
+            </div>
+            <div class="tip-item">
+                <strong>Detailed Planning:</strong> Use Notion for adding detailed notes and checking AI recommendations
+            </div>
+            <div class="tip-item">
+                <strong>Alternative View:</strong> Use Timeline View for monthly overview and progress visualization
+            </div>
+            <div class="tip-item">
+                <strong>Quick Access:</strong> Bookmark this page for easy switching between all versions
+            </div>
+        </div>
+
+        <div style="margin-top: 40px;">
+            <a href="file:///Users/teffy/Desktop/notion-playground/functional-dashboard.html" class="btn">🎛️ Go to Interactive Dashboard</a>
+            <a href="https://www.notion.so/Learning-Dashboard-230b72d881578094ba5eebb282d8757d" class="btn">🗂️ Open Notion</a>
+            <a href="file:///Users/teffy/Desktop/notion-playground/timeline-dashboard.html" class="btn">📊 Timeline View</a>
+        </div>
+    </div>
+
+    <script>
+        function openFunctionalDashboard() {
+            window.open('functional-dashboard.html', '_blank');
+        }
+
+        function openNotion() {
+            window.open('https://www.notion.so/Learning-Dashboard-230b72d881578094ba5eebb282d8757d', '_blank');
+        }
+
+        function openTimeline() {
+            window.open('timeline-dashboard.html', '_blank');
+        }
+    </script>
+</body>
+</html>
