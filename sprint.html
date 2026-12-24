@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud lab • AWS SAA-C03</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f4;color:#152e32;margin:0;font:16px/1.5 system-ui,sans-serif}
+header,nav,.row,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header,main,footer{max-width:1040px;margin:auto;padding:24px}
+header{padding-bottom:10px}
+strong.logo{font-size:21px;letter-spacing:-1px}
+.logo i{display:inline-block;background:#0f6963;color:#c5faad;padding:1px 10px;border-radius:9px;margin-right:8px}
+nav{gap:4px}
+button,input,select{border:1px solid #cddad6;background:white;border-radius:11px;padding:12px 17px;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+button:hover,button.selected,nav button.on{background:#def4ea;border-color:#188174;color:#12544f}
+nav button{background:none;border-color:transparent;padding:9px 13px;font-size:14px}
+button.primary{background:#11635d;color:white;border:none}
+button.primary:hover{background:#084843}
+button:disabled{opacity:.5;cursor:default}
+a{color:#11635d}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.1}
+h2{font-size:23px;line-height:1.33;letter-spacing:-.025em}
+p,small,footer{color:#516969}
+small,.tag{font-size:13px}
+.tag{display:block;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:#11635d;margin-bottom:12px}
+.hero,section{border-radius:22px;padding:28px;background:white;border:1px solid #dee5e1;margin-bottom:18px}
+.hero{background:radial-gradient(ellipse at top right,#216963,transparent 60%),#102f33;color:white;padding:36px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.hero p{color:#d3e4e0;max-width:490px}
+.hero .tag{color:#bcf4ae}
+.hero button{background:#c5f7a8;border:none;color:#183b31;margin-top:10px}
+.ring{display:grid;place-content:center;position:relative;border-radius:50%;background:conic-gradient(#bcf4ae var(--p),#ffffff26 0);width:176px;height:176px;flex:none;text-align:center}
+.ring:before{content:"";position:absolute;inset:10px;background:#163e3f;border-radius:50%}
+.ring>*{position:relative;color:white}
+.ring b{font-size:36px;letter-spacing:-2px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+progress{display:block;accent-color:#168274;width:100%;height:12px;margin:6px 0 14px}
+.case{max-width:760px;margin:auto}
+.choice{display:flex;width:100%;gap:14px;text-align:left;margin:10px 0;font-weight:500;align-items:center}
+.choice b{font-size:13px;padding:5px 9px;border-radius:7px;background:#edf2f1;color:#264a49}
+.good,.bad,.note{padding:16px;border-radius:12px;background:#e1f6e8;margin:14px 0}
+.bad{background:#ffebe0;color:#753b22}
+.note{background:#edf3f4}
+details{padding:14px 0;border-top:1px solid #dee5e1}
+summary{cursor:pointer;font-weight:600}
+input{width:105px}
+footer{font-size:13px;padding-top:0}
+@media(max-width:700px){.grid{display:block}header,main,footer{padding:14px}.hero,section{padding:20px}.hero{display:block}.ring{display:none}nav button{padding:8px}.row{gap:8px}h2{font-size:21px}.choice{padding:11px}}
+</style>
+<header><strong class="logo"><i>∿</i>Cloud lab</strong><nav id="tabs"></nav></header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<script>
+const data=`
+1.1|An image processor on EC2 loses S3 access every time someone rotates a hard-coded key.|A fleet needs automatically renewed credentials for reading one invoice prefix. Which identity should supply them?|An instance profile with a scoped IAM role|An IAM user for each server|An S3 ACL for the subnet|A shared access key in user data|An EC2 role supplies temporary credentials. Scope its policy to the required objects. Moving a permanent key leaves rotation work.
+1.1|A contractor has an identity in another account. Your team wants short-lived access without creating another user.|An external auditor already has AWS credentials. Give them temporary read access in your account using STS.|A cross-account role with a trust policy|An organization tag policy|A new IAM user with two keys|An EC2 instance profile|Trust identifies who can assume the role. The caller also needs permission to assume it and the role needs read permissions.
+1.1|A developer with an administrator policy cannot launch in a prohibited Region. The account belongs to a governed OU.|Which control sets a permissions ceiling across member accounts even for local administrators?|An Organizations service control policy|An IAM group policy|An AWS Config rule|A resource tag|An SCP caps available permissions. An explicit deny wins over an identity allow. Config can detect drift after the fact.
+1.1|New employees wait days for separate logins to 12 AWS accounts. HR already maintains a company directory.|Centralize workforce sign-in through an existing identity provider and assign account permissions by team.|IAM Identity Center with permission sets|Separate IAM users per account|Cognito user pools for each account|A shared root login|Identity Center maps workforce groups to account roles via permission sets. Cognito user pools target application users.
+1.1|A consumer app needs sign-up, password recovery and JWTs. The team wants to retire its login server.|Which managed directory can issue tokens after social sign-in for a customer portal?|Cognito user pool|Cognito identity pool alone|IAM Identity Center permission set|Secrets Manager|User pools authenticate users and issue tokens. Identity pools can exchange identities for temporary AWS credentials.
+1.2|An API accepts valid TLS connections but malicious SQL patterns still reach the application.|Filter HTTP requests by URI and managed application rules at an Application Load Balancer.|AWS WAF|Shield Standard alone|A subnet network ACL|A security group|WAF inspects web requests. Network rules operate below HTTP. Keep parameterized queries in the application too.
+1.2|A web server can reach its database only when a broad inbound rule exists. Web instance addresses change daily.|In one VPC, allow PostgreSQL from the application fleet only, even during scaling.|Reference the application security group on the DB inbound rule|Allow the whole VPC CIDR|Reference a route table ID|Allow the load balancer DNS name|A source security group tracks attached interfaces automatically. A CIDR can include unrelated hosts.
+1.2|Outbound HTTPS is allowed. Flow logs show rejected return traffic to high client ports after a subnet ACL change.|A stateless subnet filter permits outbound 443. Which inbound destination ports must allow replies from the service?|Client ephemeral ports|Only 443|Only 80|Only DNS port 53|The reply targets the client’s temporary source port. Network ACLs check both directions independently. Security groups remember connections.
+1.2|Private workers lose same-Region S3 access when the NAT path fails. They need a free VPC route to S3.|Which option lets EC2 reach regional DynamoDB over private AWS routing without hourly endpoint charges?|A gateway VPC endpoint in the route tables|An interface endpoint per AZ|An internet gateway alone|A NAT gateway per subnet|Gateway endpoints add prefix-list routes for S3 or DynamoDB. Interface endpoints use network interfaces and incur charges.
+1.2|A private subnet has no internet path. Calls to Secrets Manager time out even though IAM allows them.|Reach the regional Systems Manager API privately using endpoint ENIs and regular AWS hostnames.|Interface VPC endpoint with private DNS|S3 gateway endpoint|Public hosted zone|Egress-only internet gateway|PrivateLink places interfaces in your subnets. Private DNS resolves the service name to them. Allow HTTPS to the endpoint.
+1.2|A vendor needs access to one internal TCP service. Its VPC address range overlaps yours.|Expose an NLB-backed service to consumers without exchanging routes or exposing the rest of your network.|PrivateLink endpoint service|VPC peering|A shared public subnet|Transit Gateway routing alone|PrivateLink publishes a specific service via consumer interfaces. Peering requires nonoverlapping address space.
+1.2|A public EC2 web host has no internet path. The VPC has only local routes and no attached gateway.|Which two changes give an IPv4 EC2 web server with a public address and permissive web rules a direct internet route in a new isolated VPC?|Attach an internet gateway+Route 0.0.0.0/0 to that gateway|Attach a virtual private gateway|Route default traffic to a NAT gateway|Create a gateway endpoint|Direct internet connectivity requires an attached internet gateway and a subnet route to it. A NAT gateway does not accept unsolicited inbound connections.
+1.3|A password was changed in RDS but the application still uses the old string from a build file.|Manage database credentials with scheduled rotation and runtime retrieval using a dedicated managed service.|Secrets Manager with rotation|A plain Lambda environment variable|An encrypted AMI|Parameter Store with no automation|Secrets Manager coordinates rotation with the database. Clients must refresh cached credentials. Encryption alone leaves stale values.
+1.3|A private download link needs to expire in ten minutes. Customers have no AWS accounts.|Allow a browser to upload to one specific S3 key for a limited time using the signer’s authority.|An S3 presigned URL|A public bucket policy|A long-lived access key|An S3 lifecycle rule|Sign the method, key and expiration. Anyone holding the URL can use it while valid, subject to the signer’s permissions.
+1.3|A compliance team wants to audit key use and control the key policy for encrypted objects.|Choose S3 server-side encryption that lets another account use a key whose policy you administer.|SSE-KMS with a customer managed key|SSE-S3|SSE-KMS with the AWS managed S3 key|TLS only|A customer managed KMS key supports custom policies and audit trails. Cross-account readers need both S3 and KMS permissions.
+1.3|A new role must read one known S3 object encrypted with a customer KMS key. Which permissions must you verify?|Which two effective permissions are needed to read a known SSE-KMS S3 object using the standard GetObject API?|s3:GetObject+kms:Decrypt|s3:ListBucket|kms:ScheduleKeyDeletion|s3:PutObject|S3 authorizes the read and KMS authorizes decryption. Check the key policy too. Listing is unnecessary when the key is known.
+1.3|Auditors require immutable records that even the root user cannot remove during retention.|Keep versioned S3 evidence undeletable for seven years with no privileged bypass during that time.|S3 Object Lock in compliance mode|Versioning alone|Object Lock governance with bypass|Cross-Region Replication alone|Compliance mode enforces retention per object version. Governance allows specially authorized bypass and versioning alone permits permanent deletion.
+1.3|Visitors bypass CloudFront restrictions by fetching files from the public S3 REST origin.|Which two steps restrict an S3 REST origin to reads through your CloudFront distribution when no other grants exist?|Configure CloudFront origin access control+Replace public access with a bucket policy scoped to the distribution|Use the S3 website endpoint|Enable public-read ACLs|Shorten the cache TTL|OAC signs origin requests. The bucket must restrict reads to the intended distribution. Website endpoints cannot use OAC.
+1.3|Security needs to locate sensitive identity numbers scattered across thousands of S3 objects.|Which service classifies sensitive data in S3 with managed and custom identifiers?|Amazon Macie|GuardDuty|Inspector|CloudTrail|Macie analyzes object contents. CloudTrail records activity, Inspector checks vulnerabilities and GuardDuty detects threats.
+1.2|An audit asks who terminated a production instance yesterday. CPU graphs show only when it stopped.|Which source records the caller and time for a security group rule change via the AWS API?|CloudTrail management events|VPC Flow Logs|CloudWatch CPU metrics|ALB access logs|CloudTrail tracks API actions and identities. Flow logs capture network metadata, so they cannot name the principal that changed a rule.
+2.1|Flash sales overwhelm the order worker. The storefront can accept orders before processing completes.|Buffer independent thumbnail jobs durably while workers scale. Order is irrelevant and duplicates are safe.|SQS Standard queue|SNS with email subscriptions|A synchronous Lambda invocation|A larger load balancer|A queue absorbs spikes and lets workers pull at their own rate. Standard delivery can repeat, so make processing idempotent.
+2.1|Shipping and billing compete for messages on one queue. Each service misses some purchases.|Each event must reach three independent teams. Each team needs its own durable backlog. Pick two components.|An SNS topic for fan-out+A separate subscribed SQS queue per team|A single shared SQS queue|One competing consumer per team on one queue|A single DLQ as the delivery target|SNS copies each event to subscribers. Independent queues isolate retry and scaling. Competing readers on one queue divide the work.
+2.1|Updates to a single account arrive out of sequence. Different accounts can run concurrently.|Preserve per-device processing order in a managed queue while allowing parallelism across devices.|SQS FIFO with entity ID as message group|SQS Standard with long polling|FIFO with one global message group|SNS Standard with filters|FIFO serializes each group. A single global group also serializes unrelated devices and limits concurrency.
+2.1|A malformed invoice retries forever. Support needs to inspect it without blocking normal work.|Isolate messages after five failed SQS receive attempts and allow later redrive.|Configure a dead-letter queue and redrive policy|Increase long polling|Shorten retention for every message|Use a delivery delay|The receive count triggers isolation. Retention expiry discards the message and delay only postpones delivery.
+2.1|A job takes four minutes. Another worker repeatedly sees the same job after thirty seconds while the first is busy.|Which SQS setting should a worker extend while processing a long, variable-duration task?|Visibility timeout|Message retention|Queue delay|Long polling wait time|Visibility hides an in-flight message. Extend it before expiry and delete on success. Idempotency still matters.
+2.1|A checkout workflow needs retries, parallel checks and a human approval that may take two days.|Coordinate Lambda steps with branching and a durable callback wait that can last a week.|Step Functions Standard|A single Lambda function|Step Functions Express|An ALB listener rule|Standard workflows persist state across long waits. Express workflows and individual Lambda runs have much shorter limits.
+2.1|A deployment must send 5% of requests to new containers and roll back quickly without DNS changes.|Shift HTTP traffic between two target groups on the same load balancer in controlled proportions.|ALB weighted forwarding|A larger Auto Scaling minimum|Route 53 failover routing|A single NLB target group|ALB rules can split requests by target group weight. Monitor the rollout and adjust weights if errors rise.
+2.1|Customers lose their carts when an instance terminates. Session data lives in process memory.|Keep shopping sessions available across stateless web nodes using a durable managed key-value store.|DynamoDB keyed by session ID|ALB stickiness alone|Instance store|A separate local file per node|A shared store decouples session lifetime from instance lifetime. Sticky routing cannot recover a lost server.
+2.2|An AZ outage takes down the only RDS writer. The team needs managed automatic failover in the Region.|Protect an RDS PostgreSQL instance from a zone failure using a synchronous standby and the same DB endpoint.|RDS Multi-AZ DB instance deployment|A manual snapshot|Single-AZ with larger storage|An ordinary asynchronous read replica alone|Multi-AZ DB instance deployments maintain a standby and move the endpoint on failover. Clients must reconnect. Ordinary replicas need promotion.
+2.2|Both web nodes died in one zone. A healthy replacement must launch automatically in another zone and receive traffic.|Select two components for automatic EC2 capacity replacement across zones and HTTP health-based traffic distribution.|A multi-AZ Auto Scaling group+An ALB enabled in multiple AZs|One larger EC2 instance|A single Elastic IP|A local instance store volume|Auto Scaling replaces instances. The ALB routes to healthy targets. Provision enough headroom to survive losing one zone.
+2.2|A healthy standby website stays idle after the primary endpoint fails. Both sites have public addresses.|Route new DNS lookups to a secondary website when the primary fails health checks.|Route 53 failover routing with health checks|Simple routing with one record|Weighted routing without checks|Geolocation alone|Failover records select a healthy secondary. Cached answers can persist until TTL expiry, so failover is not instantaneous.
+2.2|A regional recovery drill spends hours building the app tier. The business can fund a small running copy.|Which DR strategy maintains a functional, scaled-down stack in a second Region ready to scale up?|Warm standby|Backup and restore|Pilot light with only data services running|Full-capacity active-active|Warm standby can serve some traffic immediately. Pilot light still needs components started. Full capacity costs more.
+2.2|A business can wait a day for recovery and tolerate losing up to a day of data. A second live fleet is too expensive.|Choose the lowest standing compute cost for regional DR when tested daily recovery points and a long rebuild meet objectives.|Cross-Region backup and restore|Warm standby|Multi-Region active-active|Two full-size running stacks|Keep recoverable copies outside the failure Region and test restores. The backup interval affects data loss and rebuilding affects downtime.
+2.2|A bad import corrupted the database at noon. The standby replicated it too. Automated backups cover today.|Restore RDS to just before an accidental DELETE at 14:03 while preserving the current instance for investigation.|Point-in-time restore to a new instance|Fail over to the synchronous standby|Restart the database|Increase IOPS|Point-in-time recovery rebuilds from backup and logs within retention. A standby copies logical mistakes as well as valid writes.
+2.2|A team overwrites an S3 report accidentally. They want quick rollback for future edits in the same bucket.|Keep earlier contents after PUT operations reuse the same S3 key.|Enable S3 Versioning|Enable Transfer Acceleration|Enable server access logs|Use multipart upload|Versioning preserves prior versions. Restore by copying a previous version back. Lifecycle rules can manage old version costs.
+2.2|An EC2 health check passes while the web process is hung. Auto Scaling never replaces the broken node.|An ALB marks an instance unhealthy. Which setting lets its Auto Scaling group act on that signal after the grace period?|Enable Elastic Load Balancing health checks in the group|Increase the DNS TTL|Enable stickiness|Disable target health checks|EC2 status can remain healthy during an application failure. Enable the load balancer signal so the group replaces unhealthy targets.
+2.2|Private subnets in three AZs all lose outbound access when the zone hosting their only zonal NAT gateway fails.|Using zonal public NAT gateways, which two choices remove the dependency on another AZ for IPv4 egress?|Deploy one public NAT gateway per AZ+Route each private subnet to its local NAT gateway|Send all traffic to one AZ|Place the NAT gateways in isolated subnets|Use an egress-only IPv6 gateway for IPv4|A zonal NAT gateway depends on its AZ. Local routes keep healthy zones independent and avoid cross-zone detours. Public subnets need an internet gateway route.
+3.1|Linux render nodes see different versions of a shared directory on their separate EBS volumes.|Many Linux instances in multiple AZs need concurrent NFS access to one elastic managed file system.|Regional Amazon EFS|One gp3 volume|S3 Glacier Deep Archive|Instance store|EFS exposes shared NFS storage via mount targets. A gp3 volume belongs to one AZ and cannot be shared this way.
+3.1|A Windows migration fails because the application requires native SMB shares and Active Directory integration.|Choose managed Windows file storage supporting NTFS permissions and existing domain users.|FSx for Windows File Server|EFS|S3 Standard|Local NVMe instance store|FSx for Windows provides native SMB and AD integration. EFS speaks NFS and S3 exposes an object API.
+3.1|A simulation spends hours staging S3 data. The software expects a high-throughput parallel Lustre file system.|Run a parallel HPC workload with a POSIX file system linked to an S3 data repository.|FSx for Lustre|S3 Glacier Flexible Retrieval|FSx for Windows File Server|A single st1 volume|Lustre supports parallel file I/O and integration with S3. Object storage alone does not provide the required file interface.
+3.2|EC2 CPU saturates every afternoon, then sits idle overnight. The app can scale horizontally.|Automatically adjust a web fleet to keep average CPU near 55% as demand varies.|Target tracking on an Auto Scaling group|Fixed desired capacity|A nightly backup policy|An ALB listener redirect|Target tracking changes capacity to maintain a metric. Pick a signal that falls as capacity increases and allow for warmup.
+3.2|A function meets latency targets except on the first request after idle periods. The team can pay to keep environments ready.|Which Lambda option initializes execution environments ahead of predicted traffic on an alias?|Provisioned concurrency|Reserved concurrency alone|A longer function timeout|A larger event retry limit|Provisioned concurrency prepares environments. Reserved concurrency allocates a concurrency budget without pre-initializing runtimes.
+3.2|A container team loses time patching cluster hosts. It wants to keep ECS task definitions and stop managing servers.|Run long-lived ECS tasks without administering EC2 nodes.|AWS Fargate|ECS on self-managed EC2|A Lambda layer|An Auto Scaling launch template|Fargate supplies compute for tasks. The team still selects task resources and maintains container images.
+3.3|Reporting SELECTs overload the production RDS writer. The reports tolerate a few seconds of lag.|Scale PostgreSQL reads independently while keeping writes on the primary. Pick two actions.|Create an RDS read replica+Send reporting connections to the replica endpoint|Route writes to a standby|Increase backup retention|Send reports to the same writer endpoint|Asynchronous replicas offload reads only when clients use them. Keep read-after-write operations on the writer when lag matters.
+3.3|The same product lookup hits a relational database thousands of times per second. A minute of staleness is fine.|Reduce repeated SQL reads with a shared in-memory cache and bounded staleness. Pick two actions.|Use ElastiCache for hot results+Set expiry and reload missing entries from the database|Create a separate VPC|Cache forever with no invalidation|Take more snapshots|Cache-aside reads check the cache before querying the database. A TTL bounds reuse and the application repopulates misses.
+3.3|An event table throttles despite spare capacity. Every write uses today’s date as its partition key.|Distribute DynamoDB writes when the current key has a single hot value and queries can combine shards.|Add a distributed shard suffix to the partition key|Change only the sort key|Increase the item size|Enable strongly consistent reads|Partition keys determine distribution. More distinct write keys spread load, at the cost of combining results across shards.
+3.3|A global game needs local writes in two Regions and can reconcile eventual conflicts. It already uses DynamoDB.|Provide managed multi-Region, multi-active replication of a key-value table with eventual consistency.|DynamoDB global tables with eventual consistency|DAX alone|A local secondary index|RDS Multi-AZ standby|Global tables replicate across Regions and allow local writes. DAX accelerates reads without supplying regional replication.
+3.4|A world tour site serves the same images from one Region. Overseas users wait on every request.|Cache static HTTP objects near viewers worldwide and reduce origin requests.|CloudFront|Global Accelerator alone|Route 53 latency routing alone|Transit Gateway|CloudFront serves cache hits from edges. Routing improvements alone still send each request to a backend.
+3.4|A UDP game needs stable global entry IPs and traffic directed to healthy regional endpoints.|Improve worldwide TCP and UDP routing over the AWS network with static anycast IP addresses.|Global Accelerator|CloudFront|An S3 gateway endpoint|An Application Load Balancer alone|Global Accelerator routes transport traffic to healthy endpoints. CloudFront is for web content and cannot proxy arbitrary UDP.
+3.4|A service needs static zonal IPs and very high rates of raw TCP connections. HTTP rules are irrelevant.|Balance private UDP flows across EC2 targets within one Region.|Network Load Balancer|Application Load Balancer|CloudFront|API Gateway HTTP API|NLB handles transport protocols such as TCP and UDP. ALB instead understands web requests and can inspect paths.
+3.5|Two analytics consumers need to replay the same ordered device events from yesterday independently.|Retain a stream for 72 hours with independent readers and per-device ordering. Pick two design choices.|Use Kinesis Data Streams with 72-hour retention+Use the device ID as partition key with ordered writes|Delete each event after one consumer reads it|Choose random keys per event|Use a shared SQS Standard queue|Kinesis retains records for replay. A stable key routes a device to a shard. Producers must preserve submission order too.
+3.5|An operations team maintains custom servers just to buffer logs and land compressed batches in S3.|Continuously deliver incoming events to S3 with managed batching and minimal administration.|Amazon Data Firehose|Athena|AWS Batch on a nightly schedule|A manual S3 sync|Firehose handles buffered delivery to destinations. Athena queries existing files. Buffered delivery adds some latency.
+3.5|Analysts wait for a warehouse import before running occasional SQL against files already in S3.|Query Parquet objects directly with serverless SQL without provisioning a cluster.|Amazon Athena|Amazon EMR on persistent EC2|Amazon Kinesis Data Streams|Amazon RDS with daily imports|Athena runs SQL against data in place. Define the schema and use partition filters to avoid scanning unrelated files.
+4.1|An archive is never read until a legal request. A 48-hour restore window is acceptable and records stay seven years.|Choose the lowest storage-cost S3 class for multi-year cold data where hours of retrieval delay are acceptable.|S3 Glacier Deep Archive|S3 Standard|S3 Express One Zone|S3 Standard-IA|Deep Archive trades retrieval delay and minimum storage duration for low storage prices. Verify the restore window and fees.
+4.1|Large media files switch unpredictably between hot and cold. The team keeps guessing wrong with lifecycle dates.|Automate S3 tier selection for unpredictable large objects while retaining immediate access and leaving optional archive tiers off.|S3 Intelligent-Tiering|S3 Standard forever|Glacier Deep Archive|A fixed expiration after 30 days|Intelligent-Tiering adapts to access frequency for a monitoring fee. Optional asynchronous archive tiers would change retrieval times.
+4.1|Logs are hot for 30 days and rarely read for the next year. They still need immediate access and multi-AZ resilience.|Automatically move large S3 Standard objects after 30 days to a cheaper infrequent class with millisecond retrieval across AZs.|Lifecycle transition to Standard-IA|Transition to One Zone-IA|Transition to Deep Archive|Expire all current versions|Standard-IA preserves fast multi-AZ access. Allow for retrieval and minimum duration charges. Expiration removes data.
+4.2|A batch job can restart from checkpoints. On-Demand worker costs dominate the budget.|Lower EC2 costs for interruption-tolerant, flexible jobs with no term commitment.|Spot Instances|Dedicated Hosts|On-Demand Capacity Reservations alone|A three-year Compute Savings Plan|Spot uses spare capacity and can be interrupted. Checkpoint and diversify instance pools so interrupted work can resume.
+4.2|A stable compute baseline moves between EC2, Lambda and Fargate. Finance accepts an hourly spend commitment.|Discount steady eligible compute across instance families and Regions including Fargate for one year.|Compute Savings Plans|EC2 Instance Savings Plans|A zonal Reserved Instance|Dedicated Instances|Compute Savings Plans cover eligible usage across these compute services. Commit only to a baseline you expect to consume.
+4.2|Development instances run overnight with no users. The team needs to keep EBS data and instance identities.|Reduce idle On-Demand EC2 costs outside business hours for stoppable EBS-backed machines.|Schedule stop and start actions|Reboot every evening|Buy larger instances|Detach the load balancer only|Stopping suspends instance compute billing while EBS charges continue. Rebooting leaves compute running.
+4.2|A gp2 disk is oversized solely for IOPS. The workload fits gp3 performance limits.|Which general-purpose SSD option allows independent throughput and IOPS settings without buying extra capacity?|EBS gp3|EBS gp2|EBS sc1|EBS st1|gp3 separates capacity from performance settings. Price the extra performance and validate instance bandwidth before migrating.
+4.3|A new DynamoDB app has unpredictable spikes and long idle periods. Capacity estimates are unreliable.|Avoid paying for continuously provisioned DynamoDB throughput for sporadic reads and writes.|On-demand capacity mode|Fixed peak provisioned capacity|An always-on DAX cluster|A global table for a single Region|On-demand charges for requests and avoids an idle provisioned baseline. Compare provisioned pricing once traffic becomes predictable.
+4.3|An Athena bill spikes because each daily report scans years of CSV data and uses only three columns.|Cut bytes scanned in S3 SQL reports filtered by date. Pick two complementary changes.|Store data in columnar Parquet+Partition by date and filter on that partition|Merge all dates into one CSV|Use SELECT * for every query|Increase dashboard refresh frequency|Partition pruning skips unrelated dates. Columnar storage lets queries read only needed columns. Both cut scan-based charges.
+4.3|A steady production RDS database will keep its eligible engine and class in one Region for a year.|Which commitment discounts a predictable RDS instance workload without changing its architecture?|An RDS Reserved DB Instance|EC2 Standard Reserved Instances|EC2 Instance Savings Plans|Spot Instances|RDS reservations discount matching database usage. EC2 reservations do not transfer to RDS. Storage remains separately billed.
+4.4|A private fleet spends heavily on NAT data processing for large same-Region S3 transfers.|Remove NAT processing fees for regional S3 traffic while retaining NAT for other destinations. Pick two steps.|Create an S3 gateway endpoint+Associate the workers’ route tables with the endpoint|Remove every default route|Use a NAT instance for all S3 transfers|Add an internet gateway to each subnet|The S3 prefix route is more specific than the default. Regional S3 requests bypass NAT and unrelated destinations keep their existing path.
+4.4|A public software download is fetched repeatedly from the same origin. Most files never change.|Reduce origin transfer and request volume for popular static releases using an edge cache with safe long lifetimes.|CloudFront with versioned filenames and long TTLs|Disable caching on all paths|Set all TTLs to zero|Route each download through a Lambda proxy|Stable versioned names allow long cache reuse. Publish changes under new names. Compare total CDN and origin costs with actual traffic.
+`.trim().split('\n').map((line,id)=>{
+ const [task,incident,exam,key,a,b,c,why]=line.split('|')
+ const correct=key.split('+')
+ return {id,task,domain:+task[0]-1,incident,exam,correct,choices:[...correct,a,b,c],why}
+})
+const names=['Security','Resilience','Performance','Cost'], weights=[30,26,24,20]
+const app=document.querySelector('#app'),tabs=document.querySelector('#tabs'),foot=document.querySelector('#foot')
+const key='cloud-lab-saa-1'
+const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+const date=n=>new Date(n*86400000).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+const shuffle=items=>{let a=[...items];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
+let state={start:day(),pace:30,history:{},mocks:[],fresh:[]},memory=false,page='Today',review=null
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{memory=true}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{memory=true}}
+const stats=q=>state.history[q.id]
+const due=q=>stats(q)?.due<=day()
+const solid=q=>stats(q)?.level>=3
+const unseen=()=>data.filter(q=>!stats(q))
+const done=()=>65-unseen().length
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—'
+const btn=(label,action,cls='')=>`<button class="${cls}" onclick="${action}">${label}</button>`
+const bar=(a,b)=>`<progress value="${a}" max="${b}" aria-label="${a} of ${b}"></progress>`
+const nav=['Today','Study plan','On call','Exam','Review']
+const target=()=>state.start+state.pace-1
+const diagnostic=[7,0,21,28,43,47,56,60]
+function queue(){
+ if(!state.baseline)return diagnostic.map(i=>data[i])
+ const dueNow=data.filter(due).sort((a,b)=>stats(a).level-stats(b).level||stats(a).due-stats(b).due)
+ const days=Math.max(1,target()-day()-Math.ceil(state.pace*.3))
+ const fresh=unseen().sort((a,b)=>a.id%5-b.id%5)
+ const count=Math.min(6,Math.ceil(fresh.length/days))
+ return [...dueNow.slice(0,8-count),...fresh.slice(0,count)].slice(0,8)
+}
+function go(p){page=p;review=null;render()}
+function render(){
+ save()
+ tabs.innerHTML=nav.map(p=>btn(p,"go('"+p+"')",page===p?'on':'')).join('')
+ foot.innerHTML=(memory?'Storage unavailable. Keep this tab open to retain progress.':'Progress stays in this browser on this device.')+' · <a href="https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf" target="_blank" rel="noopener">AWS exam guide ↗</a>'
+ if(page==='Run')run()
+ else if(page==='Today')today()
+ else if(page==='Study plan')plan()
+ else if(page==='On call')lab()
+ else if(page==='Exam')exam()
+ else if(page==='Result')result()
+ else library()
+ window.scrollTo(0,0)
+}
+const faults=[
+ ['No S3 route. Only the local VPC route exists.','Outbound HTTPS and return traffic allowed.','The instance role and bucket allow the read.','Connection timed out. No HTTP response.','Associate the S3 gateway endpoint with the worker route table','No route reaches S3. Changing permissions cannot deliver packets.'],
+ ['The regional S3 prefix points to the gateway endpoint.','Outbound HTTPS and return traffic allowed.','The role allows GetObject on reports/* only. The job requests invoices/42.','HTTP 403 AccessDenied. The request reached S3.','Grant the role read access to the invoices prefix','An HTTP response confirms network reachability. The requested key falls outside the permitted prefix.'],
+ ['The regional S3 prefix points to the gateway endpoint.','Subnet ACL permits outbound HTTPS but rejects inbound TCP to the client port range.','The instance role and bucket allow the read.','TCP replies from port 443 to client port 51320 are rejected.','Allow return traffic to the client port range on the subnet ACL','A subnet ACL is stateless. The return packet targets a temporary client port.']
+]
+let fault=0,inspected=new Set(),attempt=null
+function resetLab(){fault=(fault+1)%faults.length;inspected.clear();attempt=null;render()}
+function lab(){
+ const f=faults[fault]
+ app.innerHTML=`<section class="case"><span class="tag">On call · Incident 0${fault+1} / 03</span><h2>The invoice job is down</h2><p>Private EC2 workers can’t read same-Region S3 invoices. They use an S3 gateway endpoint and have no internet access. Find the fault without opening public access.</p>
+ <h3>Inspect evidence</h3>${['Route table','Network rules','Permissions','Request log'].map((label,i)=>btn(label,'inspected.add('+i+');render()',inspected.has(i)?'selected':'')).join(' ')}
+ ${Array.from(inspected).map(i=>'<div class="note">'+f[i]+'</div>').join('')}
+ ${inspected.size?'<h3>Choose a fix</h3>'+[2,0,1].map(i=>btn(faults[i][4],'attempt='+i+';render()','choice'+(attempt===i?' selected':''))).join(''):'<p>Open a check to start investigating.</p>'}
+ ${attempt===null?'':attempt===fault?'<div class="good"><b>Service restored.</b> '+f[5]+'</div>'+btn(fault===2?'Replay incidents':'Next incident →','resetLab()','primary'):'<div class="bad">Still failing. '+f[attempt]+' Check another clue and try again.</div>'}</section>`
+}
+
+function today(){
+ const list=queue(),s=state.session,first=!state.baseline
+ const title=s?s.mock?'Resume timed exam':'Continue your cases':first?'Find your weak spots':list.length?'Work the next cases':'Caught up for today'
+ const count=s?s.ids.length-s.i:list.length
+ const next=Math.min(...data.filter(stats).map(q=>stats(q).due))
+ app.innerHTML=`<div class="hero"><div><span class="tag">AWS SAA-C03 &nbsp; / &nbsp; Day ${day()-state.start+1} of ${state.pace}</span>
+ <h1>${title}</h1><p>${s?count+' questions left. '+(s.mock?'Your exam clock is still running.':'Your answers are saved.'):first?'Investigate eight incidents across four domains. Make a call, then see which clue mattered.':count?count+' cases today, including '+list.filter(due).length+' due for review. Explain the cause aloud before picking a fix.':'Next review on '+date(next)+'. Try a timed exam or revisit a concept.'}</p>
+ ${btn(s?'Resume →':first?'Start diagnostic →':count?'Start session →':'Explore cases →',s?"go('Run')":count?'start()':"go('Review')")}</div><div class="ring" style="--p:${pct(done(),65)}"><b>${done()} / 65</b><small>Concepts tried</small></div></div>
+ <div class="grid"><section><h2>Domain coverage</h2>${names.map((n,i)=>{let pool=data.filter(q=>q.domain===i),seen=pool.filter(stats).length;return `<div class="row"><b>${n}</b><small>${seen} / ${pool.length} tried · ${weights[i]}% weight</small></div>${bar(seen,pool.length)}`}).join('')}<small>${data.filter(solid).length} recalled correctly on three separate days · ${data.filter(due).length} due</small></section>
+ <section><span class="tag">Target · ${date(target())}</span><h2>${state.pace}-day study plan</h2><p>${state.baseline?'Diagnostic score '+state.baseline.score+'/8. Focus on missed cases before new material.':'Choose a pace now or change it as you go. Your history stays intact.'}</p>${paces()}<p style="margin-top:18px">Save the final week for timed practice and correcting misses.</p>${btn('View milestones',"go('Study plan')")}</section></div>`
+}
+function paces(){return '<div class="line">'+[30,60,90].map(n=>btn(n+' days','state.pace='+n+';render()',state.pace===n?'selected':'')).join('')+'</div>'}
+function plan(){
+ const p=state.pace
+ app.innerHTML=`<section><span class="tag">Solutions Architect Associate · SAA-C03</span><h1>Study plan</h1>${paces()}<p style="margin-top:16px">Target ${date(target())} · Budget ${p===30?'45–60':p===60?'25–40':'20–30'} minutes on study days. Timed exams need 130 minutes each.</p>
+ ${[[1,1,'Diagnose','Finish eight incidents. Write down the clue you missed in each wrong answer.'],[2,Math.floor(p*.7),'Build coverage','Work through Today daily. On three study days each week, use the lab below for your weakest domain. Take extra sessions after a missed day.'],[Math.floor(p*.7)+1,p-7,'Test under pressure','Take the timed practice exam. Review every miss and explain why the closest alternative fails.'],[p-6,p,'Verify on fresh questions','Take two unseen, full-length Tutorials Dojo sets on different days. Log both in Exam. Review the weakest domain between them. Extend the plan if needed.']].map(([a,b,t,d])=>`<div class="${day()-state.start+1>=a&&day()-state.start+1<=b?'good':'note'}"><small>Day ${a}${a===b?'':'–'+b} · ${date(state.start+a-1)}</small><h3>${t}</h3>${d}</div>`).join('')}
+ <h2>Whiteboard labs</h2><p>Draw your design from memory, then open the check.</p>
+ ${[['Security','Trace a private EC2 read of an encrypted S3 object without NAT.','Include a role with object read and key decrypt access, a permitting KMS key policy, an S3 gateway endpoint route and applicable bucket and endpoint policies.'],['Resilience','Draw a two-zone storefront. Cross out one zone. How do orders survive?','Keep ALB and app capacity in both zones, buffer accepted orders in SQS, make retries safe and reconnect to a Multi-AZ database after failover.'],['Performance','A ticket sale drives repeated reads and a surge of checkouts. Where can you allow stale data?','Cache event descriptions with a TTL. Use an authoritative conditional write for remaining seats. A stale replica can oversell if used alone.'],['Cost','Compare NAT and S3 gateway endpoint paths for 2,000 GB of regional uploads.','Multiply 2,000 by the NAT processing rate for avoidable processing fees. Keep NAT hourly charges if other workloads still need it.']].map(([n,q,a])=>`<details><summary>${n} · ${q}</summary><p>${a}</p></details>`).join('')}</section>`
+}
+function start(kind='daily',id){
+ if(state.session)return go('Run')
+ const mock=kind==='mock'
+ const ids=(mock?shuffle(data):kind==='one'?[data[id]]:queue()).map(q=>q.id)
+ if(!ids.length)return go('Today')
+ state.session={mock,baseline:!state.baseline&&kind==='daily',ids,i:0,answers:{},picked:[],order:ids.map(i=>shuffle(data[i].choices)),end:mock?Date.now()+7800000:null}
+ go('Run')
+}
+function isRight(q,picks){return picks?.length===q.correct.length&&q.correct.every(c=>picks.includes(c))}
+function record(q,right){
+ const old=stats(q),today=day()
+ const level=right?Math.min(5,(old?.level||0)+(old?.last===today?0:1)):0
+ state.history[q.id]={last:today,level,due:today+[1,1,3,7,14,28][level],right,misses:(old?.misses||0)+Number(!right)}
+}
+function why(q,picks){
+ const ok=isRight(q,picks)
+ return `<div class="${ok?'good':'bad'}"><b>${ok?'Correct':picks?.length?'Revisit this':'Unanswered'}</b>${!ok&&picks?.length?'<div>Your choice · '+picks.join(' &amp; ')+'</div>':''}<div><strong>${q.correct.join(' &amp; ')}</strong></div></div><p>${q.why}</p>`
+}
+function run(){
+ const s=state.session
+ if(!s)return go('Today')
+ if(s.mock&&Date.now()>=s.end)return finish()
+ const id=s.ids[s.i],q=data[id],answered=s.answers[id],n=q.correct.length
+ app.innerHTML=`<section class="case"><div class="row"><b>${s.mock?'Timed practice':s.baseline?'Diagnostic':'Incident lab'} · ${s.i+1} / ${s.ids.length}</b><strong id="clock">${s.mock?clock(s):names[q.domain]}</strong></div>${bar(s.i+Number(!!answered),s.ids.length)}
+ <h2>${s.mock?q.exam:q.incident}</h2>
+ <p>${n===2?'Choose two answers.':'Choose the best answer.'}</p>
+ ${answered?why(q,answered)+'<p>Explain it back. What clue rules out your second choice?</p>':s.order[s.i].map((a,i)=>`<button aria-pressed="${s.picked.includes(a)}" class="choice ${s.picked.includes(a)?'selected':''}" onclick="pick(${i})"><b>${String.fromCharCode(65+i)}</b>${a}</button>`).join('')}
+ <div class="row" style="margin-top:20px">${btn(s.mock?'Leave · clock runs':'Save & exit',"go('Today')")}${answered?btn(s.i+1===s.ids.length?'See results':'Next case →','advance()','primary'):`<button class="primary" onclick="submitAnswer()" ${s.picked.length!==n?'disabled':''}>${s.mock?s.i+1===s.ids.length?'Finish exam':'Submit & next':'Check answer'}</button>`}</div></section>`
+}
+function pick(i){
+ const s=state.session,a=s.order[s.i][i],n=data[s.ids[s.i]].correct.length
+ const offset=window.scrollY
+ s.picked=s.picked.includes(a)?s.picked.filter(x=>x!==a):[...s.picked,a].slice(-n)
+ render()
+ window.scrollTo(0,offset)
+}
+function submitAnswer(){
+ const s=state.session,id=s.ids[s.i]
+ if(s.mock&&Date.now()>=s.end)return finish()
+ s.answers[id]=s.picked
+ if(s.mock)return advance()
+ record(data[id],isRight(data[id],s.picked))
+ render()
+}
+function advance(){
+ const s=state.session
+ if(++s.i>=s.ids.length)return finish()
+ s.picked=[]
+ render()
+}
+function finish(){
+ const s=state.session
+ const score=s.ids.filter(i=>isRight(data[i],s.answers[i])).length
+ if(s.baseline)state.baseline={score}
+ if(s.mock){
+  s.ids.forEach(i=>record(data[i],isRight(data[i],s.answers[i])))
+  state.mocks.unshift({score,day:day()})
+ }
+ state.last={...s,score}
+ state.session=null
+ go('Result')
+}
+function clock(s){
+ const t=Math.max(0,Math.ceil((s.end-Date.now())/1000))
+ return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+}
+setInterval(()=>{
+ const s=state.session
+ if(!s?.mock)return
+ if(Date.now()>=s.end)return finish()
+ const el=document.querySelector('#clock')
+ if(el)el.textContent=clock(s)
+},500)
+function result(){
+ const s=state.last
+ const misses=s.ids.filter(i=>!isRight(data[i],s.answers[i]))
+ app.innerHTML=`<section><span class="tag">${s.mock?'Timed practice':s.baseline?'Diagnostic':'Session'} · ${s.score} of ${s.ids.length} correct</span><h1>${pct(s.score,s.ids.length)} accuracy</h1>
+ <p>${misses.length?'Start with '+names[data[misses[0]].domain].toLowerCase()+'. Missed concepts return tomorrow.':'Explain one decision from memory before moving on.'}</p>
+ ${names.map((n,i)=>{const ids=s.ids.filter(id=>data[id].domain===i);return ids.length?`<p>${n} · ${ids.filter(id=>!misses.includes(id)).length} / ${ids.length}</p>`:''}).join('')}
+ ${btn('Back to today',"go('Today')",'primary')}<h2 style="margin-top:24px">Review answers</h2>
+ ${[...misses,...s.ids.filter(i=>!misses.includes(i))].map(i=>`<details><summary>${misses.includes(i)?'×':'✓'} ${s.mock?data[i].exam:data[i].incident}</summary>${why(data[i],s.answers[i])}</details>`).join('')}</section>`
+}
+function exam(){
+ const s=state.session,f=state.fresh
+ app.innerHTML=`<section><span class="tag">65 questions · 130 minutes</span><h1>Timed practice</h1>
+ <p>One mixed set with different prompts for the same 65 concepts and answer choices. Select all required answers for credit. Each submission is final. Feedback appears at the end. The clock continues if you leave. Unanswered questions count as misses.</p>
+ <p>This is a short-form practice bank. Repeats can inflate accuracy. The raw percentage does not predict an AWS scaled score.</p>
+ ${s?btn('Resume current session',"go('Run')",'primary'):btn('Start 130-minute exam',"start('mock')",'primary')}
+ ${state.last?btn('Last session results',"go('Result')"):''}
+ ${state.mocks.map(x=>'<p>'+date(x.day)+' · '+x.score+'/65 · '+pct(x.score,65)+'</p>').join('')}</section>
+ <section><h2>Fresh exam scores</h2><p>Use two unseen, full-length practice sets from Tutorials Dojo or another provider. My suggested checkpoint is 80% or higher twice on different days, plus an explanation for each miss.</p>
+ <form onsubmit="logScore(event)" class="line"><label>Score (%) <input name="mark" type="number" min="0" max="100" step="0.1" required></label><button class="primary">Log score</button></form>
+ ${f.length>=2&&f[0].day!==f[1].day&&f.slice(0,2).every(x=>x.score>=80)?'<div class="good">Score checkpoint met. Review your remaining misses.</div>':''}
+ ${f.map((x,i)=>'<div class="row note">'+date(x.day)+' · '+x.score+'%'+btn('Remove','state.fresh.splice('+i+',1);render()')+'</div>').join('')}</section>`
+}
+function logScore(e){e.preventDefault();state.fresh.unshift({day:day(),score:Number(e.target.elements.mark.value)});render()}
+function library(){
+ const pool=data.filter(q=>review===null||review===q.domain||review==='due'&&due(q)||review==='miss'&&stats(q)?.right===false)
+ app.innerHTML=`<section><h2>Case library</h2><p>Recall the solution before opening the explanation. Reviews return after 1, 3, 7, 14 and 28 days of successful recall. A miss resets the interval.</p>
+ <div class="line">${[null,'due','miss',0,1,2,3].map((v,i)=>btn(['All','Due','Missed',...names][i],"review="+(typeof v==='string'?"'"+v+"'":v)+";render()",review===v?'on selected':'')).join('')}</div><p style="margin-top:16px">${pool.length} cases</p>
+ ${pool.map(q=>`<details><summary><small>${q.task} · ${stats(q)?due(q)?'Due now':'Due '+date(stats(q).due):'New'}</small><br>${q.incident}</summary>${state.session?'Finish your current session to unlock explanations.':`<p><b>${q.correct.join(' &amp; ')}</b></p><p>${q.why}</p>${btn('Practice case','start("one",'+q.id+')')}`}</details>`).join('')}</section>`
+}
+render()
+</script></html>
